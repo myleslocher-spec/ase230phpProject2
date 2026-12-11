@@ -115,7 +115,7 @@ docker compose down -v     # stop and DELETE the database
 
 The documentation is a Hugo site in `presentation/`, published through GitHub Actions.
 
-- Code repository: TODO
+- Code repository: https://github.com/myleslocher-spec/ase230phpProject2
 - Hugo repository: `https://github.com/myleslocher-spec/myleslocher-spec.github.io`
 - Published site: `https://myleslocher-spec.github.io/`
 
