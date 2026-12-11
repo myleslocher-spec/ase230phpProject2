@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Events and Venues API Test</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .endpoint-card {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+
+        button {
+            background: #007cba;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+
+        pre {
+            background: #f5f5f5;
+            padding: 10px;
+            border-radius: 3px;
+            overflow-x: auto;
+        }
+
+        input {
+            padding: 5px;
+            margin: 5px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Events and Venues API Test Page</h1>
+    <p>Use this page to test the REST API endpoints.</p>
+
+    <p>Use temporary records to test. Test missing, invalid, and revoked tokens before deleting records with vaild token. Logout and login to test revoked token</p>
+
+    <h2>Authentication</h2>
+
+    <div class="endpoint-card">
+        <h3>Login</h3>
+        <input type="email" id="login-email" placeholder="Email" value="demo@example.com">
+        <input type="password" id="login-password" placeholder="Password" value="demo1234">
+        <button onclick="login()">POST /login</button>
+        <button onclick="login(true)">Login with wrong password</button>
+        <p id="token-status">Not logged in</p>
+        <pre id="login-result"></pre>
+    </div>
+
+    <div class="endpoint-card">
+        <h3>Logout</h3>
+        <button onclick="logout('missing')">Logout without token</button>
+        <button onclick="logout('invalid')">Logout with invalid token</button>
+        <button onclick="logout('valid')">POST /logout</button>
+        <button onclick="logout('revoked')">Logout with revoked token</button>
+        <pre id="logout-result"></pre>
+    </div>
+
+    <h2>Venues</h2>
+
+    <div class="endpoint-card">
+        <h3>1. Get All Venues</h3>
+        <button onclick="getAllVenues()">GET /venues</button>
+        <pre id="all-venues-result"></pre>
+    </div>
+
+    <div class="endpoint-card">
+        <h3>2. Get Venue by ID</h3>
+        <input type="number" id="get-venue-id" placeholder="Venue ID">
+        <button onclick="getVenue()">GET /venues/{id}</button>
+        <button onclick="getVenue(404)">GET missing/deleted venue</button>
+        <pre id="get-venue-result"></pre>
+    </div>
+
+    <div class="endpoint-card">
+        <h3>3. Create Venue</h3>
+        <input type="text" id="venue-name" placeholder="Venue Name">
+        <input type="text" id="venue-address" placeholder="Address">
+        <input type="number" id="venue-capacity" placeholder="Capacity">
+        <button onclick="createVenue()">POST /venues</button>
+        <button onclick="createVenue(true)">POST invalid data</button>
+        <pre id="create-venue-result"></pre>
+    </div>
+
+    <div class="endpoint-card">
+        <h3>4. Update Venue</h3>
+        <input type="number" id="update-venue-id" placeholder="Venue ID">
+        <input type="text" id="update-venue-name" placeholder="Venue Name">
+        <input type="text" id="update-venue-address" placeholder="Address">
+        <input type="number" id="update-venue-capacity" placeholder="Capacity">
+        <button onclick="updateVenue()">PUT /venues/{id}</button>
+        <button onclick="updateVenue(true)">PUT invalid data</button>
+        <pre id="update-venue-result"></pre>
+    </div>
+
+    <div class="endpoint-card">
+        <h3>5. Delete Venue</h3>
+        <input type="number" id="delete-venue-id" placeholder="Venue ID">
+        <button onclick="deleteVenue('missing')">DELETE without token</button>
+        <button onclick="deleteVenue('invalid')">DELETE with invalid token</button>
+        <button onclick="deleteVenue('revoked')">DELETE with revoked token</button>
+        <button onclick="deleteVenue('valid')">DELETE /venues/{id}</button>
+        <pre id="delete-venue-result"></pre>
+    </div>
+
+    
+    <h2>Events</h2>
+
+    <div class="endpoint-card">
+        <h3>6. Get All Events</h3>
+        <button onclick="getAllEvents()">GET /events</button>
+        <pre id="all-events-result"></pre>
+    </div>
+
+    <div class="endpoint-card">
+        <h3>7. Get Event by ID</h3>
+        <input type="number" id="get-event-id" placeholder="Event ID">
+        <button onclick="getEvent()">GET /events/{id}</button>
+        <button onclick="getEvent(404)">GET missing/deleted event</button>
+        <pre id="get-event-result"></pre>
+    </div>
+    
+    <div class="endpoint-card">
+        <h3>8. Create Event</h3>
+        <input type="text" id="event-name" placeholder="Event Name">
+        <input type="text" id="event-description" placeholder="Description">
+        <input type="text" id="event-date" placeholder="YYYY-MM-DD HH:MM:SS">
+        <input type="number" id="event-venue-id" placeholder="Venue ID">
+        <button onclick="createNewEvent()">POST /events</button>
+        <button onclick="createNewEvent(true)">POST invalid data</button>
+        <pre id="create-event-result"></pre>
+    </div>
+    
+    <div class="endpoint-card">
+        <h3>9. Update Event</h3>
+        <input type="number" id="update-event-id" placeholder="Event ID">
+        <input type="text" id="update-event-name" placeholder="Event Name">
+        <input type="text" id="update-event-description" placeholder="Description">
+        <input type="text" id="update-event-date" placeholder="YYYY-MM-DD HH:MM:SS">
+        <input type="number" id="update-event-venue-id" placeholder="Venue ID">
+        <button onclick="updateEvent()">PUT /events/{id}</button>
+        <button onclick="updateEvent(true)">PUT invalid data</button>
+        <pre id="update-event-result"></pre>
+    </div>
+
+    <div class="endpoint-card">
+        <h3>10. Delete Event</h3>
+        <input type="number" id="delete-event-id" placeholder="Event ID">
+        <button onclick="deleteEvent('missing')">DELETE without token</button>
+        <button onclick="deleteEvent('invalid')">DELETE with invalid token</button>
+        <button onclick="deleteEvent('revoked')">DELETE with revoked token</button>
+        <button onclick="deleteEvent('valid')">DELETE /events/{id}</button>
+        <pre id="delete-event-result"></pre>
+    </div>
+
+    <script>
+        const API_BASE = '/api';
+        let token = null;
+        let revokedToken = null;
+
+        function showResult(resultEl, response, data, expectedStatus) {
+            const prefix = response.status === expectedStatus ? 'PASS' : 'FAIL';
+            resultEl.textContent = `${prefix}: Expected HTTP ${expectedStatus}, Actual HTTP ${response.status}\n`
+                + JSON.stringify(data, null, 2);
+        }
+
+        async function login(invalid = false) {
+            const resultEl = document.getElementById('login-result');
+            const email = document.getElementById('login-email').value;
+            const password = invalid ? 'wrong-password' : document.getElementById('login-password').value;
+            const expectedStatus = invalid ? 401 : 200;
+
+            if (!email || !password) {
+                resultEl.textContent = 'Please enter an email and password';
+                return;
+            }
+
+            if (!invalid && token) {
+                resultEl.textContent = 'Please log out before logging in again';
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        email: email,
+                        password: password
+                    })
+                });
+
+                const data = await response.json();
+                if (!invalid && response.status === 200 && !data.token) {
+                    resultEl.textContent = 'FAIL: Expected HTTP 200, Actual HTTP 200 - No token returned';
+                    return;
+                }
+                if (response.ok && data.token) {
+                    token = data.token;
+                    document.getElementById('token-status').textContent = 'Logged in - token stored';
+                    data.token = '[stored in JavaScript variable]';
+                }
+
+                showResult(resultEl, response, data, expectedStatus);
+            } catch (error) {
+                resultEl.textContent = 'Request or response error: ' + error.message;
+            }
+        }
+
+        function getBearer(mode) {
+            if (mode === 'valid') {
+                return token;
+            }
+            if (mode === 'invalid') {
+                return 'wrong-token';
+            }
+            if (mode === 'revoked') {
+                return revokedToken;
+            }
+            return null;
+        }
+
+        async function logout(mode) {
+            const resultEl = document.getElementById('logout-result');
+            const bearer = getBearer(mode);
+            const expectedStatus = mode === 'valid' ? 200 : 401;
+
+            if (mode === 'valid' && !bearer) {
+                resultEl.textContent = 'Please log in first';
+                return;
+            }
+            if (mode === 'revoked' && !bearer) {
+                resultEl.textContent = 'Please log in and log out first';
+                return;
+            }
+
+            try {
+                const headers = { 'Accept': 'application/json' };
+
+                if (bearer) {
+                    headers['Authorization'] = `Bearer ${bearer}`;
+                }
+
+                const response = await fetch(`${API_BASE}/logout`, {
+                    method: 'POST',
+                    headers: headers
+                });
+
+                const data = await response.json();
+                if (mode === 'valid' && (response.ok || response.status === 401)) {
+                    if (response.ok) {
+                        revokedToken = bearer;
+                    }
+                    token = null;
+                    document.getElementById('token-status').textContent = 'Not logged in';
+                }
+
+                showResult(resultEl, response, data, expectedStatus);
+            } catch (error) {
+                resultEl.textContent = 'Request or response error: ' + error.message;
+            }
+        }
+
+        async function getAllVenues() {
+            const resultEl = document.getElementById('all-venues-result');
+
+            try {
+                const response = await fetch(`${API_BASE}/venues`, {
+                    headers: { 'Accept': 'application/json' }
+                });
+                const data = await response.json();
+                showResult(resultEl, response, data, 200);
+            } catch (error) {
+                resultEl.textContent = 'Request or response error: ' + error.message;
+            }
+        }
+        
+        async function getVenue(expectedStatus = 200) {
+            const id = document.getElementById('get-venue-id').value;
+            const resultEl = document.getElementById('get-venue-result');
+
+            if (!id) {
+                resultEl.textContent = 'Please enter a venue ID';
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/venues/${id}`, {
+                    headers: { 'Accept': 'application/json' }
+                });
+                const data = await response.json();
+                showResult(resultEl, response, data, expectedStatus);
+            } catch (error) {
+                resultEl.textContent = 'Request or response error: ' + error.message;
+            }
+        }
+        
+        async function createVenue(invalid = false) {
+            const resultEl = document.getElementById('create-venue-result');
+            const name = document.getElementById('venue-name').value;
+            const address = document.getElementById('venue-address').value;
+            const capacity = parseInt(document.getElementById('venue-capacity').value, 10);
+
+            if ((!invalid && (!name || !address || !Number.isInteger(capacity) || capacity < 1))) {
+                resultEl.textContent = 'Please enter valid venue information';
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/venues`, {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(invalid ? {} : {
+                        name: name,
+                        address: address,
+                        capacity: capacity
+                    })
+                });
+
+                const data = await response.json();
+                showResult(resultEl, response, data, invalid ? 422 : 201);
+            } catch (error) {
+                resultEl.textContent = 'Request or response error: ' + error.message;
+            }
+        }
+        
+        async function updateVenue(invalid = false) {
+            const resultEl = document.getElementById('update-venue-result');
+            const id = document.getElementById('update-venue-id').value;
+            const name = document.getElementById('update-venue-name').value;
+            const address = document.getElementById('update-venue-address').value;
+            const capacity = parseInt(document.getElementById('update-venue-capacity').value, 10);
+
+            if (!id || (!invalid && (!name || !address || !Number.isInteger(capacity) || capacity < 1))) {
+                resultEl.textContent = 'Please enter valid venue information';
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/venues/${id}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(invalid ? {} : {
+                        name: name,
+                        address: address,
+                        capacity: capacity
+                    })
+                });
+
+                const data = await response.json();
+                showResult(resultEl, response, data, invalid ? 422 : 200);
+            } catch (error) {
+                resultEl.textContent = 'Request or response error: ' + error.message;
+            }
+        }
+        
+        async function deleteVenue(mode) {
+            const resultEl = document.getElementById('delete-venue-result');
+            const id = document.getElementById('delete-venue-id').value;
+            const bearer = getBearer(mode);
+
+            if (!id) {
+                resultEl.textContent = 'Please enter a venue ID';
+                return;
+            }
+
+            if (mode === 'valid' && !bearer) {
+                resultEl.textContent = 'Please log in first';
+                return;
+            }
+            if (mode === 'revoked' && !bearer) {
+                resultEl.textContent = 'Please log in and log out first';
+                return;
+            }
+
+            try {
+                const headers = { 'Accept': 'application/json' };
+
+                if (bearer) {
+                    headers['Authorization'] = `Bearer ${bearer}`;
+                }
+
+                const response = await fetch(`${API_BASE}/venues/${id}`, {
+                    method: 'DELETE',
+                    headers: headers
+                });
+
+                const data = await response.json();
+                showResult(resultEl, response, data, mode === 'valid' ? 200 : 401);
+            } catch (error) {
+                resultEl.textContent = 'Request or response error: ' + error.message;
+            }
+        }
+
+        async function getAllEvents() {
+            const resultEl = document.getElementById('all-events-result');
+
+            try {
+                const response = await fetch(`${API_BASE}/events`, {
+                    headers: { 'Accept': 'application/json' }
+                });
+                const data = await response.json();
+                showResult(resultEl, response, data, 200);
+            } catch (error) {
+                resultEl.textContent = 'Request or response error: ' + error.message;
+            }
+        }
+
+        
+        async function getEvent(expectedStatus = 200) {
+            const id = document.getElementById('get-event-id').value;
+            const resultEl = document.getElementById('get-event-result');
+
+            if (!id) {
+                resultEl.textContent = 'Please enter an event ID';
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/events/${id}`, {
+                    headers: { 'Accept': 'application/json' }
+                });
+                const data = await response.json();
+                showResult(resultEl, response, data, expectedStatus);
+            } catch (error) {
+                resultEl.textContent = 'Request or response error: ' + error.message;
+            }
+        }
+        
+        async function createNewEvent(invalid = false) {
+            const resultEl = document.getElementById('create-event-result');
+            const name = document.getElementById('event-name').value;
+            const description = document.getElementById('event-description').value;
+            const event_date = document.getElementById('event-date').value;
+            const venue_id = parseInt(document.getElementById('event-venue-id').value, 10);
+
+            if ((!invalid && (!name || !description || !event_date || !Number.isInteger(venue_id) || venue_id < 1))) {
+                resultEl.textContent = 'Please enter valid event information';
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/events`, {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(invalid ? {} : {
+                        name: name,
+                        description: description,
+                        event_date: event_date,
+                        venue_id: venue_id
+                    })
+                });
+
+                const data = await response.json();
+                showResult(resultEl, response, data, invalid ? 422 : 201);
+            } catch (error) {
+                resultEl.textContent = 'Request or response error: ' + error.message;
+            }
+        }
+        
+        async function updateEvent(invalid = false) {
+            const resultEl = document.getElementById('update-event-result');
+            const id = document.getElementById('update-event-id').value;
+            const name = document.getElementById('update-event-name').value;
+            const description = document.getElementById('update-event-description').value;
+            const event_date = document.getElementById('update-event-date').value;
+            const venue_id = parseInt(document.getElementById('update-event-venue-id').value, 10);
+
+            if (!id || (!invalid && (!name || !description || !event_date || !Number.isInteger(venue_id) || venue_id < 1))) {
+                resultEl.textContent = 'Please enter valid event information';
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/events/${id}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(invalid ? {} : {
+                        name: name,
+                        description: description,
+                        event_date: event_date,
+                        venue_id: venue_id
+                    })
+                });
+
+                const data = await response.json();
+                showResult(resultEl, response, data, invalid ? 422 : 200);
+            } catch (error) {
+                resultEl.textContent = 'Request or response error: ' + error.message;
+            }
+        }
+        
+        async function deleteEvent(mode) {
+            const resultEl = document.getElementById('delete-event-result');
+            const id = document.getElementById('delete-event-id').value;
+            const bearer = getBearer(mode);
+
+            if (!id) {
+                resultEl.textContent = 'Please enter an event ID';
+                return;
+            }
+
+            if (mode === 'valid' && !bearer) {
+                resultEl.textContent = 'Please log in first';
+                return;
+            }
+            if (mode === 'revoked' && !bearer) {
+                resultEl.textContent = 'Please log in and log out first';
+                return;
+            }
+
+            try {
+                const headers = { 'Accept': 'application/json' };
+
+                if (bearer) {
+                    headers['Authorization'] = `Bearer ${bearer}`;
+                }
+
+                const response = await fetch(`${API_BASE}/events/${id}`, {
+                    method: 'DELETE',
+                    headers: headers
+                });
+
+                const data = await response.json();
+                showResult(resultEl, response, data, mode === 'valid' ? 200 : 401);
+            } catch (error) {
+                resultEl.textContent = 'Request or response error: ' + error.message;
+            }
+        }
+
+    </script>
+
+</body>
+</html>
